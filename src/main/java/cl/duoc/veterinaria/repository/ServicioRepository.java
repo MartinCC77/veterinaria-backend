@@ -7,4 +7,9 @@ public interface ServicioRepository extends JpaRepository<Servicio, Long> {
 
     // Comprueba si ya existe un servicio con ese código
     boolean existsByCodigo(String codigo);
+
+    // Sirven para saber si una categoría está en uso
+    boolean existsByCategoriaId(Long categoriaId);
+
+    long countByCategoriaId(Long categoriaId);
 }

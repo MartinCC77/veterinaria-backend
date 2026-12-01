@@ -49,15 +49,22 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Públicas: login, registro y la documentación Swagger
+                        // Renovar el token exige tener uno vigente (va antes de la regla pública de /auth)
+                        .requestMatchers("/api/v1/auth/renovar").authenticated()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // El catálogo se puede ver sin iniciar sesión; modificarlo es solo del administrador
                         .requestMatchers(HttpMethod.GET, "/api/v1/servicios", "/api/v1/servicios/**").permitAll()
                         .requestMatchers("/api/v1/servicios", "/api/v1/servicios/**").hasRole("ADMINISTRADOR")
+                        // Las categorías también se ven sin sesión; modificarlas es solo del administrador
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/**").permitAll()
+                        .requestMatchers("/api/v1/categorias", "/api/v1/categorias/**").hasRole("ADMINISTRADOR")
                         // Solo el administrador lista, crea y elimina usuarios
                         .requestMatchers(HttpMethod.GET, "/api/v1/usuarios").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/usuarios").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/usuarios/**").hasRole("ADMINISTRADOR")
+                        // Solo el administrador activa o desactiva cuentas
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/usuarios/*/estado").hasRole("ADMINISTRADOR")
                         // Solo el personal confirma o reagenda citas
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/citas/*/confirmar", "/api/v1/citas/*/reagendar")
                                 .hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")

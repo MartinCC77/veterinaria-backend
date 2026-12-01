@@ -67,7 +67,7 @@ public class CitaService {
         String hora = validarHora(datos.hora());
 
         // La urgencia solo aplica a las consultas
-        boolean urgencia = Boolean.TRUE.equals(datos.urgencia()) && "Consulta".equals(servicio.getCategoria());
+        boolean urgencia = Boolean.TRUE.equals(datos.urgencia()) && "Consulta".equals(servicio.getCategoria().getNombre());
 
         Cita cita = new Cita();
         cita.setUsuario(usuario);
