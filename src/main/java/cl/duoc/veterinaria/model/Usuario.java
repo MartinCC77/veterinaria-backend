@@ -26,51 +26,40 @@ public class Usuario {
     @Column(nullable = false, length = 100)
     private String contrasena;
 
-    // Valores permitidos: ADMIN o USUARIO
+    // Valores permitidos: administrador, recepcionista, veterinario o dueno
     @Column(nullable = false, length = 20)
     private String rol;
+
+    // Dato de perfil opcional
+    @Column(length = 20)
+    private String telefono;
+
+    // Una cuenta desactivada no puede iniciar sesión ni usar un token que ya tenía
+    @Column(nullable = false)
+    private Boolean activo = true;
 
     // Constructor vacío: lo necesita JPA para crear objetos desde la base de datos
     public Usuario() {
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public String getCorreo() { return correo; }
+    public void setCorreo(String correo) { this.correo = correo; }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+    public String getContrasena() { return contrasena; }
+    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
 
-    public String getCorreo() {
-        return correo;
-    }
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
 
-    public void setCorreo(String correo) {
-        this.correo = correo;
-    }
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
 
-    public String getContrasena() {
-        return contrasena;
-    }
-
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
-    }
-
-    public String getRol() {
-        return rol;
-    }
-
-    public void setRol(String rol) {
-        this.rol = rol;
-    }
+    public Boolean getActivo() { return activo; }
+    public void setActivo(Boolean activo) { this.activo = activo; }
 }

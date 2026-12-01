@@ -13,7 +13,9 @@ public record ServicioRequest(
         @Size(max = 20, message = "El código no puede superar los 20 caracteres")
         String codigo,
 
-        @NotBlank(message = "La categoría es requerida")
+        // La categoría se indica por su id o, si no viene, por su nombre
+        Long categoriaId,
+
         @Size(max = 50, message = "La categoría no puede superar los 50 caracteres")
         String categoria,
 

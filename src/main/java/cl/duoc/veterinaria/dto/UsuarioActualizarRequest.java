@@ -22,7 +22,13 @@ public record UsuarioActualizarRequest(
         String contrasena,
 
         // Opcional: si no viene, se mantiene el rol actual
-        @Pattern(regexp = "administrador|recepcionista|dueno", message = "El rol debe ser administrador, recepcionista o dueno")
-        String rol
+        @Pattern(regexp = "administrador|recepcionista|veterinario|dueno",
+                message = "El rol debe ser administrador, recepcionista, veterinario o dueno")
+        String rol,
+
+        // Opcional: si no viene se mantiene; si viene vacío se borra
+        @Pattern(regexp = "^$|^[0-9+() -]{8,20}$",
+                message = "El teléfono debe tener entre 8 y 20 caracteres (números, +, espacios, paréntesis o guiones)")
+        String telefono
 ) {
 }

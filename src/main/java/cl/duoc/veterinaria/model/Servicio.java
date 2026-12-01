@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 // Cada fila de la tabla "servicios" es un servicio que ofrece la clínica
@@ -20,8 +22,10 @@ public class Servicio {
     @Column(nullable = false, unique = true, length = 20)
     private String codigo;
 
-    @Column(nullable = false, length = 50)
-    private String categoria;
+    // Un servicio pertenece a una categoría; una categoría tiene muchos servicios
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
 
     @Column(nullable = false, length = 100)
     private String nombre;
@@ -57,8 +61,8 @@ public class Servicio {
     public String getCodigo() { return codigo; }
     public void setCodigo(String codigo) { this.codigo = codigo; }
 
-    public String getCategoria() { return categoria; }
-    public void setCategoria(String categoria) { this.categoria = categoria; }
+    public Categoria getCategoria() { return categoria; }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }

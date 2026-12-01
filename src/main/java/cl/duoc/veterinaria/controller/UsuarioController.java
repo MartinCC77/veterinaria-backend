@@ -1,5 +1,6 @@
 package cl.duoc.veterinaria.controller;
 
+import cl.duoc.veterinaria.dto.EstadoUsuarioRequest;
 import cl.duoc.veterinaria.dto.UsuarioActualizarRequest;
 import cl.duoc.veterinaria.dto.UsuarioCrearRequest;
 import cl.duoc.veterinaria.dto.UsuarioResponse;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/usuarios")
-@Tag(name = "Usuarios", description = "CRUD de usuarios. Exige token JWT")
+@Tag(name = "Usuarios", description = "CRUD de usuarios, perfil y desactivación de cuentas. Exige token JWT")
 @SecurityRequirement(name = "bearerAuth")
 public class UsuarioController {
 
@@ -46,18 +48,26 @@ public class UsuarioController {
         return service.listar();
     }
 
-    @Operation(summary = "Ver un usuario: el administrador cualquiera, los demás solo el propio. 200, 401, 403, 404")
+    @Operation(summary = "Ver un usuario: el administrador cualquiera, los demás solo el propio (perfil). 200, 401, 403, 404")
     @GetMapping("/{id}")
     public UsuarioResponse obtener(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado actor) {
         return service.obtener(id, actor);
     }
 
-    @Operation(summary = "Modificar un usuario (solo el rol exige ser administrador). 200, 400, 401, 403, 404, 409")
+    @Operation(summary = "Modificar un usuario o su perfil (solo el rol exige ser administrador). 200, 400, 401, 403, 404, 409")
     @PutMapping("/{id}")
     public UsuarioResponse actualizar(@PathVariable Long id,
                                       @Valid @RequestBody UsuarioActualizarRequest datos,
                                       @AuthenticationPrincipal UsuarioAutenticado actor) {
         return service.actualizar(id, datos, actor);
+    }
+
+    @Operation(summary = "Activar o desactivar una cuenta (solo administrador; no la propia). 200, 400, 401, 403, 404, 409")
+    @PatchMapping("/{id}/estado")
+    public UsuarioResponse cambiarEstado(@PathVariable Long id,
+                                         @Valid @RequestBody EstadoUsuarioRequest datos,
+                                         @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return service.cambiarEstado(id, datos.activo(), actor);
     }
 
     @Operation(summary = "Eliminar un usuario (solo administrador, no la propia cuenta). 204, 401, 403, 404, 409")

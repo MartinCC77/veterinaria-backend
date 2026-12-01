@@ -1,5 +1,7 @@
 package cl.duoc.veterinaria.security;
 
+import cl.duoc.veterinaria.model.Usuario;
+import cl.duoc.veterinaria.repository.UsuarioRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,9 +19,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UsuarioRepository usuarios;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, UsuarioRepository usuarios) {
         this.jwtService = jwtService;
+        this.usuarios = usuarios;
     }
 
     @Override
@@ -30,12 +34,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if (encabezado != null && encabezado.startsWith("Bearer ")) {
             try {
-                UsuarioAutenticado usuario = jwtService.validar(encabezado.substring(7));
-                // El rol se convierte en "ROLE_ADMINISTRADOR", "ROLE_DUENO", etc.
-                var autenticacion = new UsernamePasswordAuthenticationToken(
-                        usuario, null,
-                        List.of(new SimpleGrantedAuthority("ROLE_" + usuario.rol().toUpperCase())));
-                SecurityContextHolder.getContext().setAuthentication(autenticacion);
+                UsuarioAutenticado delToken = jwtService.validar(encabezado.substring(7));
+                Usuario usuario = usuarios.findById(delToken.id()).orElse(null);
+
+                // Se confía en la base de datos y no solo en el token: si la cuenta se desactivó,
+                // se eliminó o cambió de rol, el efecto es inmediato
+                if (usuario != null && Boolean.TRUE.equals(usuario.getActivo())) {
+                    UsuarioAutenticado actual = new UsuarioAutenticado(
+                            usuario.getId(), usuario.getCorreo(), usuario.getRol());
+                    var autenticacion = new UsernamePasswordAuthenticationToken(
+                            actual, null,
+                            List.of(new SimpleGrantedAuthority("ROLE_" + actual.rol().toUpperCase())));
+                    SecurityContextHolder.getContext().setAuthentication(autenticacion);
+                } else {
+                    SecurityContextHolder.clearContext();
+                }
             } catch (Exception e) {
                 // Token alterado o vencido: se queda sin autenticar y Spring responde 401
                 SecurityContextHolder.clearContext();

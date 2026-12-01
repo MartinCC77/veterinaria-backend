@@ -29,13 +29,13 @@ public class UsuarioService {
 
     // REGISTRO PÚBLICO: el rol lo decide el servidor, siempre "dueno"
     public UsuarioResponse registrar(RegistroRequest datos) {
-        return guardarNuevo(datos.nombre(), datos.correo(), datos.contrasena(), ROL_DUENO);
+        return guardarNuevo(datos.nombre(), datos.correo(), datos.contrasena(), ROL_DUENO, null);
     }
 
     // CREAR (solo administrador, lo exige SecurityConfig): puede elegir el rol
     public UsuarioResponse crear(UsuarioCrearRequest datos) {
         String rol = datos.rol() == null ? ROL_DUENO : datos.rol();
-        return guardarNuevo(datos.nombre(), datos.correo(), datos.contrasena(), rol);
+        return guardarNuevo(datos.nombre(), datos.correo(), datos.contrasena(), rol, datos.telefono());
     }
 
     // LEER todos (solo administrador)
@@ -67,9 +67,22 @@ public class UsuarioService {
 
         usuario.setNombre(datos.nombre().trim());
         usuario.setCorreo(correo);
+        if (datos.telefono() != null) {
+            usuario.setTelefono(datos.telefono().isBlank() ? null : datos.telefono().trim());
+        }
         if (datos.contrasena() != null && !datos.contrasena().isBlank()) {
             usuario.setContrasena(passwordEncoder.encode(datos.contrasena()));
         }
+        return UsuarioResponse.desde(repository.save(usuario));
+    }
+
+    // ACTIVAR O DESACTIVAR una cuenta (solo administrador): nadie desactiva su propia cuenta
+    public UsuarioResponse cambiarEstado(Long id, boolean activo, UsuarioAutenticado actor) {
+        if (actor.id().equals(id) && !activo) {
+            throw new ApiException(HttpStatus.CONFLICT, "No puedes desactivar tu propia cuenta");
+        }
+        Usuario usuario = buscar(id);
+        usuario.setActivo(activo);
         return UsuarioResponse.desde(repository.save(usuario));
     }
 
@@ -83,7 +96,8 @@ public class UsuarioService {
 
     // ---- métodos auxiliares ----
 
-    private UsuarioResponse guardarNuevo(String nombre, String correoOriginal, String contrasena, String rol) {
+    private UsuarioResponse guardarNuevo(String nombre, String correoOriginal, String contrasena,
+                                         String rol, String telefono) {
         String correo = correoOriginal.trim().toLowerCase();
         if (repository.existsByCorreo(correo)) {
             throw new ApiException(HttpStatus.CONFLICT, "Ya existe un usuario con ese correo");
@@ -93,6 +107,8 @@ public class UsuarioService {
         usuario.setCorreo(correo);
         usuario.setContrasena(passwordEncoder.encode(contrasena));
         usuario.setRol(rol);
+        usuario.setTelefono(telefono == null || telefono.isBlank() ? null : telefono.trim());
+        usuario.setActivo(true);
         return UsuarioResponse.desde(repository.save(usuario));
     }
 
