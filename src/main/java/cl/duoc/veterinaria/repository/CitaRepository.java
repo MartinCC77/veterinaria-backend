@@ -16,4 +16,10 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
     // Cuenta las citas con ese estado en ese horario, sin contar la cita indicada.
     // Sirve para detectar el conflicto de horario.
     long countByFechaAndHoraAndEstadoAndIdNot(LocalDate fecha, String hora, String estado, Long id);
+
+    // Las citas de un día con cierto estado (para calcular las horas libres)
+    List<Cita> findByFechaAndEstado(LocalDate fecha, String estado);
+
+    // Sirve para saber si una mascota ya tiene citas
+    boolean existsByMascotaId(Long mascotaId);
 }

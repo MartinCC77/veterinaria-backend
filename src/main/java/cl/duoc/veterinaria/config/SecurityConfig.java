@@ -56,6 +56,8 @@ public class SecurityConfig {
                         // El catálogo se puede ver sin iniciar sesión; modificarlo es solo del administrador
                         .requestMatchers(HttpMethod.GET, "/api/v1/servicios", "/api/v1/servicios/**").permitAll()
                         .requestMatchers("/api/v1/servicios", "/api/v1/servicios/**").hasRole("ADMINISTRADOR")
+                        // Las horas libres de atención se pueden consultar sin iniciar sesión
+                        .requestMatchers(HttpMethod.GET, "/api/v1/disponibilidad").permitAll()
                         // Las categorías también se ven sin sesión; modificarlas es solo del administrador
                         .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/**").permitAll()
                         .requestMatchers("/api/v1/categorias", "/api/v1/categorias/**").hasRole("ADMINISTRADOR")
