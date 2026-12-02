@@ -43,11 +43,12 @@ public class CitaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.crear(datos, actor));
     }
 
-    @Operation(summary = "Listar citas: el personal todas, el dueño solo las suyas. Filtro opcional por estado. 200, 400, 401")
+    @Operation(summary = "Listar citas: el personal todas (filtro opcional usuarioId), el dueño solo las suyas. Filtro opcional por estado. 200, 400, 401")
     @GetMapping
     public List<CitaResponse> listar(@RequestParam(required = false) String estado,
+                                     @RequestParam(required = false) Long usuarioId,
                                      @AuthenticationPrincipal UsuarioAutenticado actor) {
-        return service.listar(actor, estado);
+        return service.listar(actor, estado, usuarioId);
     }
 
     @Operation(summary = "Ver el detalle de una cita (solo el dueño o el personal). 200, 401, 403, 404")

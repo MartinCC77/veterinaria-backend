@@ -73,6 +73,9 @@ public class SecurityConfig {
                         // Solo el personal clínico registra atenciones y vacunas
                         .requestMatchers(HttpMethod.POST, "/api/v1/atenciones", "/api/v1/vacunas")
                                 .hasAnyRole("VETERINARIO", "ADMINISTRADOR")
+                        // Los reportes y los ítems críticos son solo para el personal de la clínica
+                        .requestMatchers("/api/v1/reportes/**")
+                                .hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "VETERINARIO")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         // Sin token, alterado o vencido -> 401

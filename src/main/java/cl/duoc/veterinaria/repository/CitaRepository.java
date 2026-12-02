@@ -22,4 +22,10 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
 
     // Sirve para saber si una mascota ya tiene citas
     boolean existsByMascotaId(Long mascotaId);
+
+    // Las citas de un período (para los reportes)
+    List<Cita> findByFechaBetween(LocalDate desde, LocalDate hasta);
+
+    // Las citas con un estado (para los ítems críticos)
+    List<Cita> findByEstado(String estado);
 }

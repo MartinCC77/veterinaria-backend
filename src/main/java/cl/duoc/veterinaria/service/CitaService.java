@@ -106,10 +106,16 @@ public class CitaService {
     }
 
     // LISTAR: el personal ve todas; el dueño solo las suyas. Se puede filtrar por estado
-    public List<CitaResponse> listar(UsuarioAutenticado actor, String estado) {
-        List<Cita> base = Roles.esPersonal(actor.rol())
-                ? citas.findAllByOrderByFechaAscHoraAsc()
-                : citas.findByUsuarioIdOrderByFechaAscHoraAsc(actor.id());
+    public List<CitaResponse> listar(UsuarioAutenticado actor, String estado, Long usuarioId) {
+        // El personal ve todas (o las de un usuario, con usuarioId); el dueño solo las suyas
+        List<Cita> base;
+        if (Roles.esPersonal(actor.rol())) {
+            base = usuarioId != null
+                    ? citas.findByUsuarioIdOrderByFechaAscHoraAsc(usuarioId)
+                    : citas.findAllByOrderByFechaAscHoraAsc();
+        } else {
+            base = citas.findByUsuarioIdOrderByFechaAscHoraAsc(actor.id());
+        }
 
         if (estado != null && !estado.isBlank()) {
             if (!ESTADOS.contains(estado)) {
