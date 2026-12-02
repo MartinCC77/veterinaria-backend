@@ -70,6 +70,9 @@ public class SecurityConfig {
                         // Solo el personal confirma o reagenda citas
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/citas/*/confirmar", "/api/v1/citas/*/reagendar")
                                 .hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                        // Solo el personal clínico registra atenciones y vacunas
+                        .requestMatchers(HttpMethod.POST, "/api/v1/atenciones", "/api/v1/vacunas")
+                                .hasAnyRole("VETERINARIO", "ADMINISTRADOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         // Sin token, alterado o vencido -> 401

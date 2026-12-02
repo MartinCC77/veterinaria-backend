@@ -1,13 +1,17 @@
 package cl.duoc.veterinaria.config;
 
+import cl.duoc.veterinaria.model.Atencion;
 import cl.duoc.veterinaria.model.Categoria;
 import cl.duoc.veterinaria.model.Mascota;
 import cl.duoc.veterinaria.model.Servicio;
 import cl.duoc.veterinaria.model.Usuario;
+import cl.duoc.veterinaria.model.Vacuna;
+import cl.duoc.veterinaria.repository.AtencionRepository;
 import cl.duoc.veterinaria.repository.CategoriaRepository;
 import cl.duoc.veterinaria.repository.MascotaRepository;
 import cl.duoc.veterinaria.repository.ServicioRepository;
 import cl.duoc.veterinaria.repository.UsuarioRepository;
+import cl.duoc.veterinaria.repository.VacunaRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.springframework.boot.CommandLineRunner;
@@ -22,15 +26,20 @@ public class DataInitializer implements CommandLineRunner {
     private final CategoriaRepository categorias;
     private final ServicioRepository servicios;
     private final MascotaRepository mascotas;
+    private final AtencionRepository atenciones;
+    private final VacunaRepository vacunas;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(UsuarioRepository usuarios, CategoriaRepository categorias,
                            ServicioRepository servicios, MascotaRepository mascotas,
+                           AtencionRepository atenciones, VacunaRepository vacunas,
                            PasswordEncoder passwordEncoder) {
         this.usuarios = usuarios;
         this.categorias = categorias;
         this.servicios = servicios;
         this.mascotas = mascotas;
+        this.atenciones = atenciones;
+        this.vacunas = vacunas;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -74,6 +83,37 @@ public class DataInitializer implements CommandLineRunner {
                 crearMascota(juan, "Michi", "gato", "Siamés", "hembra", LocalDate.of(2022, 8, 2));
             });
         }
+        if (atenciones.count() == 0) {
+            crearHistorialClinico();
+        }
+    }
+
+    // Una atención y tres vacunas de demostración, con fechas relativas a hoy para que los avisos
+    // siempre tengan algo que mostrar: Cachulo tiene una vacuna por vencer y Michi una vencida
+    private void crearHistorialClinico() {
+        Usuario veterinaria = usuarios.findByCorreo("vet@sanmarcos.cl").orElse(null);
+        Mascota cachulo = mascotas.findAll().stream().filter(m -> m.getNombre().equals("Cachulo")).findFirst().orElse(null);
+        Mascota michi = mascotas.findAll().stream().filter(m -> m.getNombre().equals("Michi")).findFirst().orElse(null);
+        if (veterinaria == null || cachulo == null || michi == null) {
+            return;
+        }
+        LocalDate hoy = LocalDate.now();
+
+        Atencion atencion = new Atencion();
+        atencion.setMascota(cachulo);
+        atencion.setVeterinario(veterinaria);
+        atencion.setFecha(hoy.minusDays(30).atTime(10, 0));
+        atencion.setMotivo("Control anual");
+        atencion.setDiagnostico("Paciente sano, peso adecuado para su edad y raza.");
+        atencion.setTratamiento("Sin tratamiento. Mantener alimentación y ejercicio.");
+        atencion.setMedicamentos("Antiparasitario externo");
+        atencion.setProximoControl(hoy.plusDays(150));
+        atencion.setPesoKg(18.4);
+        atencion = atenciones.save(atencion);
+
+        crearVacuna(cachulo, atencion, veterinaria, "Óctuple", hoy.minusDays(30), hoy.plusDays(335));
+        crearVacuna(cachulo, null, veterinaria, "Antirrábica", hoy.minusDays(345), hoy.plusDays(20));
+        crearVacuna(michi, null, veterinaria, "Triple felina", hoy.minusDays(375), hoy.minusDays(10));
     }
 
     private void crearUsuario(String nombre, String correo, String contrasena, String rol) {
@@ -125,5 +165,17 @@ public class DataInitializer implements CommandLineRunner {
         mascota.setFechaNacimiento(nacimiento);
         mascota.setCreadaEn(LocalDateTime.now());
         mascotas.save(mascota);
+    }
+
+    private void crearVacuna(Mascota mascota, Atencion atencion, Usuario registradaPor, String nombre,
+                             LocalDate aplicacion, LocalDate vencimiento) {
+        Vacuna vacuna = new Vacuna();
+        vacuna.setMascota(mascota);
+        vacuna.setAtencion(atencion);
+        vacuna.setNombre(nombre);
+        vacuna.setFechaAplicacion(aplicacion);
+        vacuna.setFechaVencimiento(vencimiento);
+        vacuna.setRegistradaPor(registradaPor);
+        vacunas.save(vacuna);
     }
 }
