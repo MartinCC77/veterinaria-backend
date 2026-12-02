@@ -2,6 +2,7 @@ package cl.duoc.veterinaria.controller;
 
 import cl.duoc.veterinaria.dto.CitaRequest;
 import cl.duoc.veterinaria.dto.CitaResponse;
+import cl.duoc.veterinaria.dto.ComprobanteResponse;
 import cl.duoc.veterinaria.dto.ReagendarRequest;
 import cl.duoc.veterinaria.security.UsuarioAutenticado;
 import cl.duoc.veterinaria.service.CitaService;
@@ -34,7 +35,8 @@ public class CitaController {
         this.service = service;
     }
 
-    @Operation(summary = "Solicitar una cita (queda pendiente, a nombre del usuario del token). 201, 400, 401")
+    @Operation(summary = "Solicitar una cita para una mascota (queda pendiente y con código de comprobante). "
+            + "409 si ese horario ya tiene una cita confirmada. 201, 400, 401, 403, 409")
     @PostMapping
     public ResponseEntity<CitaResponse> crear(@Valid @RequestBody CitaRequest datos,
                                               @AuthenticationPrincipal UsuarioAutenticado actor) {
@@ -54,16 +56,23 @@ public class CitaController {
         return service.obtener(id, actor);
     }
 
+    @Operation(summary = "Comprobante de la cita, con su código y el historial de estados (el dueño o el personal). 200, 401, 403, 404")
+    @GetMapping("/{id}/comprobante")
+    public ComprobanteResponse comprobante(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return service.comprobante(id, actor);
+    }
+
     @Operation(summary = "Confirmar una cita (solo personal). 409 si el horario ya está ocupado. 200, 401, 403, 404, 409")
     @PatchMapping("/{id}/confirmar")
-    public CitaResponse confirmar(@PathVariable Long id) {
-        return service.confirmar(id);
+    public CitaResponse confirmar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return service.confirmar(id, actor);
     }
 
     @Operation(summary = "Proponer otro horario (solo personal). 409 si está ocupado. 200, 400, 401, 403, 404, 409")
     @PatchMapping("/{id}/reagendar")
-    public CitaResponse reagendar(@PathVariable Long id, @Valid @RequestBody ReagendarRequest datos) {
-        return service.reagendar(id, datos);
+    public CitaResponse reagendar(@PathVariable Long id, @Valid @RequestBody ReagendarRequest datos,
+                                  @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return service.reagendar(id, datos, actor);
     }
 
     @Operation(summary = "Cancelar una cita (el dueño o el personal). 200, 401, 403, 404, 409")

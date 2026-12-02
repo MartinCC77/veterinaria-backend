@@ -6,14 +6,16 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 // Datos que llegan desde la app para solicitar una cita.
-// No incluye dueño ni precio: los pone el servidor.
+// No incluye precio ni dueño: los calcula el servidor a partir de la mascota y el servicio.
 public record CitaRequest(
 
-        @NotBlank(message = "El nombre de la mascota es requerido")
-        @Size(min = 2, max = 100, message = "El nombre de la mascota debe tener entre 2 y 100 caracteres")
+        // Lo normal: el id de una mascota ya registrada
+        Long mascotaId,
+
+        // Compatibilidad con el frontend anterior: nombre y especie de la mascota del dueño
+        @Size(max = 100, message = "El nombre de la mascota no puede superar los 100 caracteres")
         String mascota,
 
-        @NotBlank(message = "La especie es requerida")
         String especie,
 
         @NotNull(message = "El servicio es requerido")

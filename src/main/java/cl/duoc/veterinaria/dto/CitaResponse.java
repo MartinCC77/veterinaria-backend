@@ -5,9 +5,11 @@ import cl.duoc.veterinaria.model.Cita;
 // Datos que el servidor devuelve a la app
 public record CitaResponse(
         Long id,
+        String codigo,
         Long usuarioId,
         String dueno,
         String correo,
+        Long mascotaId,
         String mascota,
         String especie,
         Long servicioId,
@@ -24,11 +26,13 @@ public record CitaResponse(
     public static CitaResponse desde(Cita c) {
         return new CitaResponse(
                 c.getId(),
+                c.getCodigo(),
                 c.getUsuario().getId(),
                 c.getUsuario().getNombre(),
                 c.getUsuario().getCorreo(),
-                c.getMascota(),
-                c.getEspecie(),
+                c.getMascota().getId(),
+                c.getMascota().getNombre(),
+                c.getMascota().getEspecie(),
                 c.getServicio().getId(),
                 c.getServicio().getNombre(),
                 c.getFecha().toString(),

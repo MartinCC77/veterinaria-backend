@@ -1,11 +1,15 @@
 package cl.duoc.veterinaria.config;
 
 import cl.duoc.veterinaria.model.Categoria;
+import cl.duoc.veterinaria.model.Mascota;
 import cl.duoc.veterinaria.model.Servicio;
 import cl.duoc.veterinaria.model.Usuario;
 import cl.duoc.veterinaria.repository.CategoriaRepository;
+import cl.duoc.veterinaria.repository.MascotaRepository;
 import cl.duoc.veterinaria.repository.ServicioRepository;
 import cl.duoc.veterinaria.repository.UsuarioRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -17,13 +21,16 @@ public class DataInitializer implements CommandLineRunner {
     private final UsuarioRepository usuarios;
     private final CategoriaRepository categorias;
     private final ServicioRepository servicios;
+    private final MascotaRepository mascotas;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(UsuarioRepository usuarios, CategoriaRepository categorias,
-                           ServicioRepository servicios, PasswordEncoder passwordEncoder) {
+                           ServicioRepository servicios, MascotaRepository mascotas,
+                           PasswordEncoder passwordEncoder) {
         this.usuarios = usuarios;
         this.categorias = categorias;
         this.servicios = servicios;
+        this.mascotas = mascotas;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -60,6 +67,12 @@ public class DataInitializer implements CommandLineRunner {
             crearServicio("CON-002", consulta, "Control de peso", "Perro y gato", 30, 12000, false, null,
                     "Evaluación nutricional y plan de alimentación.",
                     "/Imagenes/Pesaje.jpg");
+        }
+        if (mascotas.count() == 0) {
+            usuarios.findByCorreo("juan@correo.cl").ifPresent(juan -> {
+                crearMascota(juan, "Cachulo", "perro", "Mestizo", "macho", LocalDate.of(2021, 3, 14));
+                crearMascota(juan, "Michi", "gato", "Siamés", "hembra", LocalDate.of(2022, 8, 2));
+            });
         }
     }
 
@@ -99,5 +112,18 @@ public class DataInitializer implements CommandLineRunner {
         servicio.setObservaciones(observaciones);
         servicio.setImagen(imagen);
         servicios.save(servicio);
+    }
+
+    private void crearMascota(Usuario dueno, String nombre, String especie, String raza, String sexo,
+                              LocalDate nacimiento) {
+        Mascota mascota = new Mascota();
+        mascota.setDueno(dueno);
+        mascota.setNombre(nombre);
+        mascota.setEspecie(especie);
+        mascota.setRaza(raza);
+        mascota.setSexo(sexo);
+        mascota.setFechaNacimiento(nacimiento);
+        mascota.setCreadaEn(LocalDateTime.now());
+        mascotas.save(mascota);
     }
 }
