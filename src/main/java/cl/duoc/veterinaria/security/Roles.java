@@ -16,6 +16,12 @@ public final class Roles {
         return ADMINISTRADOR.equals(rol) || RECEPCIONISTA.equals(rol) || VETERINARIO.equals(rol);
     }
 
+    // Quien puede ver y registrar información clínica: el veterinario y el administrador.
+    // La recepcionista no accede al historial clínico.
+    public static boolean esClinico(String rol) {
+        return VETERINARIO.equals(rol) || ADMINISTRADOR.equals(rol);
+    }
+
     public static boolean esAdministrador(String rol) {
         return ADMINISTRADOR.equals(rol);
     }
