@@ -1,5 +1,5 @@
 Pruebas de integración contra http://localhost:8080/api/v1
-Fecha: 2026-12-06 16:23:27
+Fecha: 2026-12-06 22:11:04
 
 == A. Autenticación y JWT
 PASS   01  Login con credenciales correctas entrega el token                        HTTP 200
@@ -162,8 +162,14 @@ PASS   135  Una cuenta desactivada no puede iniciar sesión (403)               
 PASS   136  El administrador reactiva la cuenta (200)                                HTTP 200
 PASS   137  La cuenta reactivada vuelve a iniciar sesión (200)                      HTTP 200
 
+== M. Lista de dueños para crear fichas de pacientes
+PASS   138  La lista de dueños sin sesión (401)                                    HTTP 401
+PASS   139  Un dueño no puede ver la lista de dueños (403)                         HTTP 403
+PASS   140  La recepción obtiene la lista de dueños (200)                          HTTP 200
+PASS   141  La lista solo trae cuentas con rol dueño
+
 ==============================================================
-RESUMEN: 137 pruebas, 137 correctas, 0 con falla
+RESUMEN: 141 pruebas, 141 correctas, 0 con falla
 ==============================================================
 Datos de prueba (prefijos PRB- y prueba-). Para limpiarlos:
   sudo mysql veterinaria_db -e "DELETE v FROM vacunas v JOIN mascotas m ON v.mascota_id=m.id WHERE m.nombre LIKE 'PRB-%'; DELETE a FROM atenciones a JOIN mascotas m ON a.mascota_id=m.id WHERE m.nombre LIKE 'PRB-%'; DELETE h FROM historial_citas h JOIN citas c ON h.cita_id=c.id JOIN mascotas m ON c.mascota_id=m.id WHERE m.nombre LIKE 'PRB-%'; DELETE c FROM citas c JOIN mascotas m ON c.mascota_id=m.id WHERE m.nombre LIKE 'PRB-%'; DELETE FROM mascotas WHERE nombre LIKE 'PRB-%'; DELETE FROM usuarios WHERE correo LIKE 'prueba-%@test.cl'; DELETE FROM servicios WHERE codigo LIKE 'PRB%'; DELETE FROM categorias WHERE nombre LIKE 'PRB-%';"

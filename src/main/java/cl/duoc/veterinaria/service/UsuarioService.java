@@ -43,6 +43,14 @@ public class UsuarioService {
         return repository.findAll().stream().map(UsuarioResponse::desde).toList();
     }
 
+    // Dueños con la cuenta activa: el personal los necesita para crear la ficha de una mascota
+    public List<UsuarioResponse> listarDuenos() {
+        return repository.findByRolOrderByNombreAsc("dueno").stream()
+                .filter(u -> Boolean.TRUE.equals(u.getActivo()))
+                .map(UsuarioResponse::desde)
+                .toList();
+    }
+
     // LEER uno: el administrador ve cualquiera; los demás solo su propia cuenta
     public UsuarioResponse obtener(Long id, UsuarioAutenticado actor) {
         verificarAcceso(id, actor);

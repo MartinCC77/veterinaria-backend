@@ -48,6 +48,12 @@ public class UsuarioController {
         return service.listar();
     }
 
+    @Operation(summary = "Listar los dueños activos para crear fichas (personal de la clínica). 200, 401, 403")
+    @GetMapping("/duenos")
+    public List<UsuarioResponse> listarDuenos() {
+        return service.listarDuenos();
+    }
+
     @Operation(summary = "Ver un usuario: el administrador cualquiera, los demás solo el propio (perfil). 200, 401, 403, 404")
     @GetMapping("/{id}")
     public UsuarioResponse obtener(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado actor) {

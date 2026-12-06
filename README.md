@@ -348,7 +348,7 @@ Todas las rutas parten de `/api/v1`. Los marcados con *Token* exigen `Authorizat
 
 ## Pruebas
 
-El script `scripts/pruebas-integracion.sh` ejecuta **137 pruebas** contra la API en ejecución. Cubre autenticación y JWT, roles y propiedad de los datos, CRUD de usuarios, catálogo, categorías, mascotas, disponibilidad, citas con la regla del 409, comprobante, atención clínica, vacunas y avisos, reportes, ítems críticos, activar/desactivar cuentas y renovación del token. Requiere `curl` y `python3` y los 4 usuarios de demostración.
+El script `scripts/pruebas-integracion.sh` ejecuta **141 pruebas** contra la API en ejecución. Cubre autenticación y JWT, roles y propiedad de los datos, CRUD de usuarios, catálogo, categorías, mascotas, disponibilidad, citas con la regla del 409, comprobante, atención clínica, vacunas y avisos, reportes, ítems críticos, activar/desactivar cuentas y renovación del token. Requiere `curl` y `python3` y los 4 usuarios de demostración.
 
 ```bash
 ./scripts/pruebas-integracion.sh | tee docs/resultados-pruebas-integracion.txt

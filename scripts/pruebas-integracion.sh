@@ -556,6 +556,19 @@ L=$(curl -s -o "$TMP" -w '%{http_code}' -X POST "$BASE/auth/login" -H 'Content-T
 STATUS="$L"; RESP=$(cat "$TMP")
 check "La cuenta reactivada vuelve a iniciar sesión (200)" 200 '"token"'
 
+# ---------- M. Lista de dueños para crear fichas ----------
+seccion "M. Lista de dueños para crear fichas de pacientes"
+
+req GET /usuarios/duenos ""
+check "La lista de dueños sin sesión (401)" 401
+
+req GET /usuarios/duenos "$JUAN_T"
+check "Un dueño no puede ver la lista de dueños (403)" 403
+
+req GET /usuarios/duenos "$RECEP_T"
+check "La recepción obtiene la lista de dueños (200)" 200 'juan@correo.cl'
+verificar "La lista solo trae cuentas con rol dueño" "$(echo "$RESP" | python3 -c "import sys,json;d=json.load(sys.stdin);print(1 if len(d)>0 and all(u['rol']=='dueno' for u in d) else 0)")"
+
 # Limpieza: libera el horario de la cita de prueba que quedó activa
 req PATCH "/citas/$ID_B/cancelar" "$A_T"
 
