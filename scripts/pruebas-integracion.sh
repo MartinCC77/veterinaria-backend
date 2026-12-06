@@ -382,7 +382,19 @@ seccion "H. Disponibilidad de horas"
 req GET "/disponibilidad?fecha=$FECHA" ""
 check "La disponibilidad es pública y entrega las franjas (200)" 200 '"horas"'
 verificar "Hay 13 franjas de atención por día" "$(echo "$RESP" | python3 -c "import sys,json;print(1 if len(json.load(sys.stdin)['horas'])==13 else 0)")"
-verificar "La hora de la cita confirmada aparece ocupada" "$(echo "$RESP" | python3 -c "import sys,json;h={x['hora']:x['libre'] for x in json.load(sys.stdin)['horas']};print(1 if h['10:00'] is False else 0)")"
+req POST /citas "$A_T" "{\"mascotaId\":$M_A,\"servicioId\":1,\"fecha\":\"$FECHA\",\"hora\":\"11:00\",\"motivo\":\"Prueba de disponibilidad\"}"
+check "Se pide una cita en una franja libre (201)" 201
+ID_H=$(echo "$RESP" | extraer "['id']" 2>/dev/null)
+req PATCH "/citas/$ID_H/confirmar" "$RECEP_T"
+check "La recepción confirma esa cita (200)" 200
+
+req GET "/disponibilidad?fecha=$FECHA" ""
+verificar "La franja de la cita confirmada aparece ocupada" "$(echo "$RESP" | python3 -c "import sys,json;h={x['hora']:x['libre'] for x in json.load(sys.stdin)['horas']};print(1 if h['11:00'] is False and h['09:00'] is True else 0)")"
+
+req PATCH "/citas/$ID_H/cancelar" "$A_T"
+check "Se cancela la cita y la franja se libera (200)" 200
+req GET "/disponibilidad?fecha=$FECHA" ""
+verificar "La franja vuelve a aparecer libre" "$(echo "$RESP" | python3 -c "import sys,json;h={x['hora']:x['libre'] for x in json.load(sys.stdin)['horas']};print(1 if h['11:00'] is True else 0)")"
 
 req GET "/disponibilidad?fecha=no-es-fecha" ""
 check "Fecha con formato inválido (400)" 400
@@ -491,7 +503,9 @@ check "Un dueño no puede ver reportes (403)" 403
 req GET /reportes/resumen "$RECEP_T"
 check "La recepción ve el resumen por defecto (200)" 200 '"pacientesNuevos"'
 
-req GET "/reportes/resumen?desde=2026-01-01&hasta=2027-12-31" "$VET_T"
+DESDE=$(date -d "-30 days" +%F)
+HASTA=$(date -d "+30 days" +%F)
+req GET "/reportes/resumen?desde=$DESDE&hasta=$HASTA" "$VET_T"
 check "El veterinario consulta un período (200)" 200 '"atenciones"'
 verificar "El reporte cuenta atenciones, pacientes nuevos y vacunas" "$(echo "$RESP" | python3 -c "import sys,json;d=json.load(sys.stdin);print(1 if d['atenciones']['total']>=2 and d['pacientesNuevos']['total']>=2 and d['vacunasAplicadas']>=1 else 0)")"
 
