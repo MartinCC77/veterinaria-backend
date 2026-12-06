@@ -44,7 +44,6 @@ public class CitaService {
     private static final ZoneId ZONA_CHILE = ZoneId.of("America/Santiago");
 
     private static final Set<String> ESTADOS = Set.of(PENDIENTE, CONFIRMADA, REAGENDADA, CANCELADA);
-    private static final Set<String> ESPECIES = Set.of("perro", "gato", "conejo", "ave");
     private static final List<String> HORARIOS = List.of(
             "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00",
             "15:00", "15:30", "16:00", "16:30", "17:00", "17:30");
@@ -242,31 +241,8 @@ public class CitaService {
             return mascota;
         }
 
-        // Compatibilidad con el frontend anterior: se usa o se registra la mascota del dueño por nombre
-        if (personal) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Debes indicar la mascota (mascotaId)");
-        }
-        if (datos.mascota() == null || datos.mascota().isBlank()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Debes indicar la mascota");
-        }
-        String especie = datos.especie() == null ? "" : datos.especie().trim().toLowerCase();
-        if (!ESPECIES.contains(especie)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "La especie debe ser perro, gato, conejo o ave");
-        }
-        String nombre = datos.mascota().trim();
-        return mascotas.findByDuenoIdAndNombreIgnoreCaseAndEspecie(actor.id(), nombre, especie)
-                .orElseGet(() -> registrarMascota(actor.id(), nombre, especie));
-    }
-
-    private Mascota registrarMascota(Long duenoId, String nombre, String especie) {
-        Usuario dueno = usuarios.findById(duenoId)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Sesión inválida o vencida"));
-        Mascota mascota = new Mascota();
-        mascota.setDueno(dueno);
-        mascota.setNombre(nombre);
-        mascota.setEspecie(especie);
-        mascota.setCreadaEn(LocalDateTime.now(ZONA_CHILE));
-        return mascotas.save(mascota);
+        // Ya no se acepta el formato antiguo (nombre y especie en texto): hay que usar mascotaId
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Debes indicar la mascota (mascotaId)");
     }
 
     // Deja constancia de cada cambio de estado: cuál, cuándo y quién lo hizo
