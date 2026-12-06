@@ -61,6 +61,9 @@ public class SecurityConfig {
                         // Las categorías también se ven sin sesión; modificarlas es solo del administrador
                         .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/**").permitAll()
                         .requestMatchers("/api/v1/categorias", "/api/v1/categorias/**").hasRole("ADMINISTRADOR")
+                        // El personal consulta la lista de dueños para crear fichas de pacientes
+                        .requestMatchers(HttpMethod.GET, "/api/v1/usuarios/duenos")
+                                .hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "VETERINARIO")
                         // Solo el administrador lista, crea y elimina usuarios
                         .requestMatchers(HttpMethod.GET, "/api/v1/usuarios").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/usuarios").hasRole("ADMINISTRADOR")
