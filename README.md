@@ -6,8 +6,8 @@ Proyecto del curso **DSY1104 – Desarrollo FullStack II** (Duoc UC), Examen Fin
 
 | Recurso | Enlace |
 |---|---|
-|Carpeta de Drive (Con video y doumentacion ordenada) | https://drive.google.com/drive/folders/1rAMapm6T0qdH0KSnVdlY4_9yggnbBEKp?usp=drive_link |
-| 
+| Documentación del proyecto (carpeta de Google Drive)	https://drive.google.com/drive/folders/1JTDRrKpZsGDbp0e_zHFqb0JxMW-TXXFo?usp=sharing
+| Video de presentación (carpeta de gogle drive)	https://drive.google.com/drive/folders/1w3qUNd2m582LRvOrKDvjpspHPKAqXlRv?usp=sharing
 | Backend (repositorio) | https://github.com/MartinCC77/veterinaria-backend |
 | Documentación de la API (Swagger) | http://52.45.85.64:8080/swagger-ui.html |
 | Aplicación desplegada | http://52.45.85.64:5173 |
