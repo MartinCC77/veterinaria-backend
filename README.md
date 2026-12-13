@@ -6,9 +6,12 @@ Proyecto del curso **DSY1104 – Desarrollo FullStack II** (Duoc UC), Examen Fin
 
 | Recurso | Enlace |
 |---|---|
-| Frontend (repositorio) | https://github.com/MartinCC77/veterinaria-Evaluacion1 |
-| Documentación Swagger | http://52.45.85.64:8080/swagger-ui.html |
+|Carpeta de Drive (Con video y doumentacion ordenada) | https://drive.google.com/drive/folders/1rAMapm6T0qdH0KSnVdlY4_9yggnbBEKp?usp=drive_link |
+| 
+| Backend (repositorio) | https://github.com/MartinCC77/veterinaria-backend |
+| Documentación de la API (Swagger) | http://52.45.85.64:8080/swagger-ui.html |
 | Aplicación desplegada | http://52.45.85.64:5173 |
+
 
 > Si la instancia se apaga y se vuelve a encender, la IP pública puede cambiar (`curl -s checkip.amazonaws.com`). En ese caso hay que actualizar `CORS_ORIGINS` en `/etc/veterinaria.env`.
 
@@ -190,8 +193,6 @@ erDiagram
         bigint registrada_por_id FK
     }
 ```
-
-## Diagramas de secuencia
 
 ### Inicio de sesión
 
